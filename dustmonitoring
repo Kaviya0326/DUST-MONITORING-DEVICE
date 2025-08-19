@@ -1,0 +1,44 @@
+#include <LiquidCrystal.h>
+
+// Pin setup
+#define SENSOR_PIN A0   // Dust Sensor output
+#define FAN_PIN 3       // Fan control pin
+
+// LCD pins: RS, E, D4, D5, D6, D7
+LiquidCrystal lcd(7, 8, 9, 10, 11, 12);
+
+void setup() {
+  pinMode(SENSOR_PIN, INPUT);
+  pinMode(FAN_PIN, OUTPUT);
+  
+  lcd.begin(16, 2);
+  lcd.print("Dust Monitor");
+  delay(2000);
+  lcd.clear();
+}
+
+void loop() {
+  int sensorValue = analogRead(SENSOR_PIN);   // Read sensor value
+  float voltage = sensorValue * (5.0 / 1024.0);  // Convert to voltage
+  float dustDensity = (voltage - 0.1) / 0.005;   // Convert to mg/m3
+
+  if (dustDensity < 0) dustDensity = 0;   // Avoid negative
+
+  // Show on LCD
+  lcd.setCursor(0, 0);
+  lcd.print("Dust:");
+  lcd.print(dustDensity, 2);  // show 2 decimals
+  lcd.print("mg/m3");
+
+  // Control fan
+  lcd.setCursor(0, 1);
+  if (dustDensity > 0.5) {
+    digitalWrite(FAN_PIN, HIGH);  // Turn fan ON
+    lcd.print("Fan: ON ");
+  } else {
+    digitalWrite(FAN_PIN, LOW);   // Turn fan OFF
+    lcd.print("Fan: OFF");
+  }
+
+  delay(1000); // Update every second
+}
